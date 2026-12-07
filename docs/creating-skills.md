@@ -80,6 +80,7 @@ discover `SKILL.md` files outside these container directories (e.g. under
 - `.cortex/skills/`
 - `.crush/skills/`
 - `.devin/skills/`
+- `.dsh/skills/`
 - `agent/skills/`
 - `.forge/skills/`
 - `.goose/skills/`

@@ -2,7 +2,7 @@
 
 > 企业内网版：默认使用 `code.sdsdev.co.kr`，公共搜索、遥测和外网来源已禁用。见[内网使用说明](docs/intranet.md)。
 
-A fork of [vercel-labs/skills](https://github.com/vercel-labs/skills), with aipro support.
+A fork of [vercel-labs/skills](https://github.com/vercel-labs/skills), with aipro and DeepSeek Harness (dsh) support.
 
 ## Use this fork
 
@@ -13,9 +13,9 @@ pnpm install --frozen-lockfile
 pnpm build
 npm pack
 # In the target project (use the actual absolute tarball path):
-npm install --save-dev /absolute/path/afc-skills-1.0.0.tgz
+npm install --save-dev /absolute/path/afc-skills-1.1.0.tgz
 npx --offline afc-skills
-# Alternatively: npm install -g /absolute/path/afc-skills-1.0.0.tgz
+# Alternatively: npm install -g /absolute/path/afc-skills-1.1.0.tgz
 # Then invoke afc-skills directly.
 ```
 
@@ -29,6 +29,18 @@ npx --offline afc-skills add /path/to/my-skill --agent aipro --global
 Project skills are available under `.aipro/skills/`; global skills under `~/.aipro/skills/`.
 Use `--copy` for copies rather than the default symlinks.
 The selectable agent list prioritizes aipro, then Claude Code.
+
+For DeepSeek Harness, run project installs from the **Git repository root**
+(or the project directory if there is no Git repository):
+
+```sh
+npx --offline afc-skills add /path/to/my-skill --agent dsh
+npx --offline afc-skills add /path/to/my-skill --agent dsh --global
+```
+
+DSH reads project Skills from `.dsh/skills/` and global Skills from `~/.dsh/skills/`
+(or `$DSH_HOME/skills/` when configured). See the
+[DeepSeek Harness Skill filesystem reference](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill/skill-filesystem#roots-and-priority).
 
 The package and command are named `afc-skills`. The original subcommands and options
 remain supported. The `skills` and `add-skill` executable aliases are intentionally
@@ -47,8 +59,7 @@ Agent skills are reusable instructions that teach coding agents how to perform t
 from reviewing code to working with a library. Discover skills at [skills.sh](https://skills.sh).
 
 <!-- agent-list:start -->
-
-Supports **OpenCode**, **Claude Code**, **Codex**, **Cursor**, and [76 more](docs/agents.md).
+Supports **OpenCode**, **Claude Code**, **Codex**, **Cursor**, and [77 more](docs/agents.md).
 <!-- agent-list:end -->
 
 <p>

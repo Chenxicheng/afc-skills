@@ -28,7 +28,7 @@ jobs:
           node-version: '24'
           cache: pnpm
       - name: Verify release identity
-        run: node -e "const p=require('./package.json'); if(p.name!=='afc-skills'||p.version!=='1.0.1') process.exit(1)"
+        run: node -e "const p=require('./package.json'); if(p.name!=='afc-skills'||p.version!=='1.1.0') process.exit(1)"
       - run: pnpm install --frozen-lockfile
       - run: pnpm type-check
       - run: pnpm build
@@ -43,19 +43,19 @@ jobs:
           set -euo pipefail
           mkdir release-assets
           npm pack --pack-destination release-assets
-          git archive --format=zip --prefix=afc-skills/ -o release-assets/afc-skills-1.0.1-source.zip HEAD
-          PACKAGE="$PWD/release-assets/afc-skills-1.0.1.tgz"
+          git archive --format=zip --prefix=afc-skills/ -o release-assets/afc-skills-1.1.0-source.zip HEAD
+          PACKAGE="$PWD/release-assets/afc-skills-1.1.0.tgz"
           SMOKE=$(mktemp -d)
           cd "$SMOKE"
           npm init -y >/dev/null
           npm install --no-audit --no-fund "$PACKAGE"
-          test "$(npx --offline afc-skills --version)" = '1.0.1'
+          test "$(npx --offline afc-skills --version)" = '1.1.0'
           NO_COLOR=1 npx --offline afc-skills --help | grep -F 'Usage: afc-skills'
           cd "$GITHUB_WORKSPACE/release-assets"
           sha256sum *.tgz *.zip > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: afc-skills-1.0.1
+          name: afc-skills-1.1.0
           path: release-assets/*
           if-no-files-found: error
 
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: afc-skills-1.0.1
+          name: afc-skills-1.1.0
           path: release-assets
       - name: Create GitHub Release only
         env:
@@ -80,25 +80,27 @@ jobs:
           set -euo pipefail
           # Never overwrite an existing release or tag. Re-runs stop safely.
           gh api "repos/$GH_REPO/releases" --paginate --jq '.[].tag_name' > existing-releases.txt
-          if grep -Fxq v1.0.1 existing-releases.txt; then
-            echo 'Release v1.0.1 already exists; refusing to overwrite.' >&2
+          if grep -Fxq v1.1.0 existing-releases.txt; then
+            echo 'Release v1.1.0 already exists; refusing to overwrite.' >&2
             exit 1
           fi
           gh api "repos/$GH_REPO/tags" --paginate --jq '.[].name' > existing-tags.txt
-          if grep -Fxq v1.0.1 existing-tags.txt; then
-            echo 'Tag v1.0.1 already exists; refusing to overwrite.' >&2
+          if grep -Fxq v1.1.0 existing-tags.txt; then
+            echo 'Tag v1.1.0 already exists; refusing to overwrite.' >&2
             exit 1
           fi
           cat > release-notes.md <<'NOTES'
-          afc-skills 1.0.1: enterprise intranet edition.
+          afc-skills 1.1.0: enterprise intranet edition.
 
+          - Add DeepSeek Harness (`--agent dsh`) support for local and intranet Skill sources.
+          - Project installs use `.dsh/skills/`; global installs use `~/.dsh/skills/` or `$DSH_HOME/skills/`.
           - Default Git host: code.sdsdev.co.kr; explicit public sources are rejected.
           - Disable public search, telemetry, audit uploads, blob acceleration and Notion.
           - Block cross-host redirects, automatic submodules and network-share paths.
           - Preserve aipro and Claude Code ordering and installation directories.
           - Built, tested and packaged by GitHub Actions. Not published to npm.
 
-          Global installation: `npm install -g /path/to/afc-skills-1.0.1.tgz`
+          Global installation: `npm install -g /path/to/afc-skills-1.1.0.tgz`
           Then run `afc-skills --help`.
           Requires Node.js >=22.20.0. This tarball is NOT a standalone offline bundle:
           runtime dependencies require a prepared local cache or approved registry.
@@ -108,4 +110,4 @@ jobs:
           Application-level host checks are not a replacement for network egress controls;
           Git/SSH/proxy configuration and filesystem mounts remain administrator-managed.
           NOTES
-          gh release create v1.0.1 release-assets/* --target "$TARGET_SHA" --title 'afc-skills v1.0.1' --notes-file release-notes.md --latest
+          gh release create v1.1.0 release-assets/* --target "$TARGET_SHA" --title 'afc-skills v1.1.0' --notes-file release-notes.md --latest

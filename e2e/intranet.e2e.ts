@@ -55,6 +55,36 @@ describe('installed intranet CLI', () => {
     expect(existsSync(guard.requests)).toBe(false);
   });
 
+  it.each(['project', 'global', 'custom DSH_HOME'] as const)(
+    'installs, lists and removes a local DSH Skill in %s scope',
+    async (scope) => {
+      const sandbox = await Sandbox.create('dsh');
+      const source = await fixture(sandbox);
+      const guard = await forbidFetch(sandbox);
+      const dshHome = join(sandbox.home, 'custom-dsh');
+      const env = scope === 'custom DSH_HOME' ? { ...guard.env, DSH_HOME: dshHome } : guard.env;
+      const globalArgs = scope === 'project' ? [] : ['--global'];
+      const targetRoot =
+        scope === 'project'
+          ? sandbox.path('.dsh')
+          : scope === 'global'
+            ? join(sandbox.home, '.dsh')
+            : dshHome;
+      const destination = join(targetRoot, 'skills', 'local-demo');
+
+      await sandbox.skills(['add', source, '-a', 'dsh', ...globalArgs, '-y'], { env });
+      expect(readSkill(destination).body).toContain('version one');
+      const listed = await sandbox.skillsJson<JsonListEntry[]>(
+        ['list', '-a', 'dsh', ...globalArgs],
+        { env }
+      );
+      expect(listed.map((entry) => entry.name)).toContain('local-demo');
+      await sandbox.skills(['remove', 'local-demo', '-a', 'dsh', ...globalArgs, '-y'], { env });
+      expect(existsSync(destination)).toBe(false);
+      expect(existsSync(guard.requests)).toBe(false);
+    }
+  );
+
   it('checks and updates a real local Git source without HTTP services', async () => {
     const sandbox = await Sandbox.create('local-git-update');
     const source = await fixture(sandbox);

@@ -25,6 +25,7 @@ export type AgentType =
   | 'devin'
   | 'dexto'
   | 'droid'
+  | 'dsh'
   | 'eve'
   | 'firebender'
   | 'forgecode'
